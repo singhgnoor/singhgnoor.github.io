@@ -1,0 +1,257 @@
+{
+  "meta": {
+    "title": "Gurnoor Singh",
+    "description": "CSE undergrad at IIT Ropar. I build workflows, backends and the occasional servo motor.",
+    "url": "https://singhgnoor.github.io/"
+  },
+
+  "person": {
+    "name": "Gurnoor Singh",
+    "shortName": "gurnoor singh",
+    "email": "gurnoorsinghsaini07@gmail.com",
+    "links": [
+      { "label": "GitHub", "url": "https://github.com/singhgnoor" },
+      { "label": "LinkedIn", "url": "https://linkedin.com/in/singhgnoor" },
+      { "label": "Resume (PDF)", "url": "assets/resume.pdf" }
+    ]
+  },
+
+  "building": {
+    "floors": 12,
+    "columns": 6,
+    "note": "Floor 1 is the lowest tower floor (just above the base block). Column 1 is leftmost. Lower floors = where it started, middle = what got built, upper = what is happening now, top = what is next."
+  },
+
+  "sections": [
+    {
+      "id": "morning",
+      "time": "06:00",
+      "label": "morning",
+      "clockNote": "first coffee, worst code",
+      "headline": "Hand me a problem.",
+      "intro": "CSE undergrad at IIT Ropar. I build workflows, backends and the occasional servo motor.",
+      "plaque": [
+        "B.Tech CSE · IIT Ropar · 2025–29",
+        "CGPA 9.45",
+        "JEE Advanced AIR 1976"
+      ],
+      "scrollCue": "scroll · the building wakes up with you"
+    },
+    {
+      "id": "noon",
+      "time": "13:00",
+      "label": "noon",
+      "clockNote": "mentoring juniors",
+      "title": "Where my days go",
+      "roles": [
+        {
+          "id": "iota",
+          "title": "Technical Coordinator",
+          "org": "Iota Cluster, the AI/ML club",
+          "dates": "Jun 2026 → now",
+          "line": "Running the technical side of the club, from intro sessions for first-years to the projects behind them.",
+          "pending": true
+        },
+        {
+          "id": "mentor",
+          "title": "UG Mentor",
+          "org": "IIT Ropar",
+          "dates": "Jun 2026 → now",
+          "line": "Helping a group of first-years find their feet at IIT Ropar.",
+          "pending": true
+        },
+        {
+          "id": "council",
+          "title": "Year Representative",
+          "org": "Student Legislative Council",
+          "dates": "Aug 2025 → May 2026",
+          "line": "Represented my batch in the Student Legislative Council.",
+          "pending": true
+        }
+      ],
+      "path": [
+        { "title": "Jalandhar, Punjab", "sub": "where it starts" },
+        { "title": "Class XII · 97.4%", "sub": "Police D.A.V. Public School" },
+        { "title": "JEE Advanced · AIR 1976", "sub": "JEE Main 99.92 percentile" },
+        { "title": "IIT Ropar, CSE · 9.45", "sub": "2025 → 2029" },
+        { "title": "Now", "sub": "building, mostly at night" }
+      ]
+    },
+    {
+      "id": "evening",
+      "time": "18:00",
+      "label": "golden hour",
+      "clockNote": "lights coming on",
+      "title": "By evening, things got built.",
+      "projects": [
+        {
+          "id": "valhalla",
+          "index": "01",
+          "name": "Valhalla",
+          "tags": "workflows · simulation",
+          "problem": "What would a campus feel like if every student were an AI agent living out a full day?",
+          "built": "A team project where 10 LLM agents plan their days, act in parallel, talk and remember. I designed the codebase and built the day planner that drives every agent: a plan for the day, broken into hours, broken into minutes.",
+          "result": "Running live, with a real-time viewer of every agent's plans, mood and conversations.",
+          "stack": ["Python", "LangGraph", "Gemini", "FastAPI", "React"],
+          "links": [
+            { "label": "Live", "url": "https://agmmm-valhalla.hf.space/" },
+            { "label": "GitHub", "url": "https://github.com/Dontcryx07/Valhalla" }
+          ],
+          "media": "assets/media/valhalla.webm"
+        },
+        {
+          "id": "finagent",
+          "index": "02",
+          "name": "FinAgent",
+          "tags": "retrieval · finance",
+          "problem": "Turning noisy market signals and 300-page annual reports into a call you can trust.",
+          "built": "A four-stage pipeline (ingestion, retrieval, analysis, decision) with hybrid BM25 + FAISS retrieval, rank fusion and reranking. Built in a team of three; I owned the decision agent and the orchestration.",
+          "result": "Confidence-scored decisions that cite their sources.",
+          "stack": ["Python", "LangGraph", "FAISS", "BM25", "FastAPI"],
+          "links": [],
+          "media": "assets/media/finagent.webm"
+        },
+        {
+          "id": "conclave",
+          "index": "03",
+          "name": "Wellbeing Conclave",
+          "tags": "ownership · web",
+          "problem": "A national event at IIT Ropar needed a real website, fast, in the middle of end-sem exams.",
+          "built": "Owned it end to end, solo: the proposal, working with professors as clients, the Figma design, the build, the deploy, Search Console, and every change since.",
+          "result": "Live on iitrpr.ac.in, built and maintained by me.",
+          "stack": ["Figma", "HTML/CSS/JS", "Deployment", "SEO"],
+          "links": [
+            { "label": "Live", "url": "https://iitrpr.ac.in/national-wellbeing-conclave-2026/" }
+          ],
+          "media": "assets/media/conclave.webm"
+        },
+        {
+          "id": "divider",
+          "index": "04",
+          "name": "Floating-point divider",
+          "tags": "hardware",
+          "problem": "Division is the slowest arithmetic operation in hardware. Make it converge fast.",
+          "built": "An IEEE-754 single-precision divider using Newton-Raphson, in a team of five. My part: the Vedic multiplier, and the lookup table that seeds the first guess, including the trade-off between table size and accuracy.",
+          "result": "A course project the professor singled out for how it used the theory.",
+          "stack": ["Verilog", "IEEE-754"],
+          "links": [
+            { "label": "GitHub", "url": "https://github.com/singhgnoor/digital-logic-project" }
+          ],
+          "media": "assets/media/divider.webm"
+        }
+      ],
+      "smallerBuildsTitle": "Smaller builds",
+      "smallerBuilds": [
+        {
+          "id": "feeder",
+          "name": "Smart pet feeder",
+          "line": "Weighs the bowl, sees the pet, then pours. Two ESP32s (one with a camera), load cell, servo, IR and ultrasonic sensors. Team of five; I did the 3D design, circuits and mechanics.",
+          "stack": ["ESP32", "ESP32-CAM", "Load cell", "3D printing"],
+          "links": [
+            { "label": "GitHub", "url": "https://github.com/singhgnoor/smart-pet-feeder" }
+          ]
+        },
+        {
+          "id": "orbit",
+          "name": "Orbit",
+          "line": "An Android app that runs my day: a brain dump, a plan made the night before, and nudges while the day happens.",
+          "stack": ["Kotlin", "Android"],
+          "links": [
+            { "label": "GitHub", "url": "https://github.com/singhgnoor/orbit" }
+          ]
+        },
+        {
+          "id": "zeitgeist",
+          "name": "Zeitgeist'26",
+          "line": "Built the Teams page for IIT Ropar's cultural fest website.",
+          "stack": ["Web"],
+          "links": [
+            { "label": "Live", "url": "https://iitrpr.ac.in/zeitgeist/" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dusk",
+      "time": "19:30",
+      "label": "dusk",
+      "clockNote": "dinner, then the real work",
+      "title": "The toolbox",
+      "prose": "Python every day. LangGraph when a workflow needs structure, FastAPI when it needs an API, FAISS and BM25 when it needs to remember. React when someone has to look at it. C++ for contests. Verilog when the professor insists.",
+      "certificate": {
+        "line": "Learned ML properly: Supervised Machine Learning: Regression and Classification, DeepLearning.AI and Stanford Online, Sep 2026, 100%.",
+        "url": "https://coursera.org/verify/KIAR23XLK6I5"
+      }
+    },
+    {
+      "id": "hacks",
+      "time": "21:00",
+      "label": "hacks",
+      "clockNote": "hackathon mode",
+      "title": "Hacks. Where the real work happens.",
+      "floorLabel": "the floor that never sleeps",
+      "hacks": [
+        {
+          "id": "interiit",
+          "name": "Inter IIT Tech Meet 15.0",
+          "line": "On IIT Ropar's Rime.ai team: a self-improving speech system for Hindi and Tamil.",
+          "status": "in progress"
+        },
+        {
+          "id": "kaya",
+          "name": "Kaya AI Grand Challenge 2026",
+          "line": "Track 2, contextual intelligence for Amber: making sense of what is happening on a work site. Team of two, end to end.",
+          "status": "in progress"
+        },
+        {
+          "id": "includai",
+          "name": "IncludAI 2026",
+          "line": "Track 1, K-12 neurodivergent learners. Built DevLens, a learning tool that adapts to how each kid learns.",
+          "status": "working demo"
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "time": "22:30",
+      "label": "night",
+      "clockNote": "deep work",
+      "title": "Something's cooking.",
+      "line": "One room is still dark. First we make, then we show.",
+      "mysteryHover": "Not ready yet. Check back."
+    },
+    {
+      "id": "midnight",
+      "time": "23:59",
+      "label": "midnight",
+      "clockNote": "lights out",
+      "title": "Say hi.",
+      "line": "Got a problem worth solving? The brightest star is my inbox.",
+      "starHint": "click to copy",
+      "footerLeft": "Lights out. Made by hand, no templates.",
+      "footerRight": "© 2026 Gurnoor Singh"
+    }
+  ],
+
+  "rooms": [
+    { "id": "desk",      "section": "morning", "floor": 1,  "col": 2, "span": 1, "object": "desk-mug",       "light": "warm",   "label": "where the day starts" },
+
+    { "id": "council",   "section": "noon",    "floor": 2,  "col": 5, "span": 1, "object": "podium",         "light": "warm",   "label": "Year Representative" },
+    { "id": "mentor",    "section": "noon",    "floor": 3,  "col": 1, "span": 1, "object": "two-chairs",     "light": "warm",   "label": "UG Mentor" },
+    { "id": "iota",      "section": "noon",    "floor": 4,  "col": 4, "span": 1, "object": "projector",      "light": "warm",   "label": "Iota Cluster" },
+
+    { "id": "divider",   "section": "evening", "floor": 5,  "col": 2, "span": 1, "object": "logic-gates",    "light": "warm",   "label": "Floating-point divider" },
+    { "id": "feeder",    "section": "evening", "floor": 5,  "col": 6, "span": 1, "object": "bowl-cat",       "light": "dim",    "label": "Smart pet feeder" },
+    { "id": "zeitgeist", "section": "evening", "floor": 6,  "col": 4, "span": 1, "object": "string-lights",  "light": "dim",    "label": "Zeitgeist'26" },
+    { "id": "conclave",  "section": "evening", "floor": 7,  "col": 1, "span": 1, "object": "browser",        "light": "warm",   "label": "Wellbeing Conclave" },
+    { "id": "finagent",  "section": "evening", "floor": 7,  "col": 5, "span": 1, "object": "chart-screen",   "light": "warm",   "label": "FinAgent" },
+    { "id": "orbit",     "section": "evening", "floor": 8,  "col": 3, "span": 1, "object": "phone",          "light": "dim",    "label": "Orbit" },
+    { "id": "valhalla",  "section": "evening", "floor": 9,  "col": 6, "span": 1, "object": "figures",        "light": "warm",   "label": "Valhalla" },
+
+    { "id": "interiit",  "section": "hacks",   "floor": 10, "col": 1, "span": 2, "object": "laptops",        "light": "screen", "label": "Inter IIT Tech Meet 15.0" },
+    { "id": "kaya",      "section": "hacks",   "floor": 10, "col": 3, "span": 2, "object": "laptops-pizza",  "light": "screen", "label": "Kaya AI Grand Challenge" },
+    { "id": "includai",  "section": "hacks",   "floor": 10, "col": 5, "span": 2, "object": "laptops",        "light": "screen", "label": "IncludAI 2026" },
+
+    { "id": "cooking",   "section": "night",   "floor": 12, "col": 3, "span": 1, "object": "pot-steam",      "light": "dim",    "label": "something cooking", "mystery": true }
+  ]
+}
