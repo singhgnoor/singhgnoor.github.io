@@ -293,7 +293,7 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
       const towerRight = px(towerW);
       const cy = py(winY(fl.floor) + U.h / 2);
       fl.el.classList.remove('is-left', 'is-right', 'is-above');
-      if (mobile) {
+      if (mobile || (W - towerRight <= 170 && px(0) <= 170)) {
         fl.el.classList.add('is-above');
         Object.assign(fl.el.style, { left: W / 2 + 'px', top: py(winY(fl.floor)) - 2 + 'px', right: '' });
       } else if (W - towerRight > 170) {
@@ -398,9 +398,11 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
       sun.setAttribute('cy', (L.groundY + sk.dy * 0.55 * s + camY * 0.15).toFixed(1));
       sun.setAttribute('r', (sk.r * 0.6 * s).toFixed(1));
     } else {
-      sun.setAttribute('cx', (L.tx + sk.dx * s).toFixed(1));
+      // Keep the whole disc inside the scene so it never sits behind the text column.
+      const sr = sk.r * s;
+      sun.setAttribute('cx', Math.max(sr + 12, L.tx + sk.dx * s).toFixed(1));
       sun.setAttribute('cy', (L.groundY + sk.dy * s).toFixed(1));
-      sun.setAttribute('r', (sk.r * s).toFixed(1));
+      sun.setAttribute('r', sr.toFixed(1));
     }
     sun.style.opacity = sk.o.toFixed(3);
     cel.style.setProperty('--sun', sk.c);

@@ -16,6 +16,12 @@
     ]
   },
 
+  "ui": {
+    "floorPrefix": "fl.",
+    "copied": "copied",
+    "close": "close"
+  },
+
   "building": {
     "floors": 12,
     "columns": 6,
