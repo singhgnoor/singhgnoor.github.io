@@ -16,7 +16,7 @@ Then open http://localhost:8000.
 
 ## Publishing
 
-GitHub Pages serves this branch's root as is (Settings → Pages → Deploy from a branch → `redesign`, folder `/`). Every push to `redesign` goes live in a minute or two. `.nojekyll` tells Pages to serve the files untouched.
+`.github/workflows/pages.yml` publishes the repo root to GitHub Pages on every push to `main` (Settings → Pages → Source: GitHub Actions). There is no build: the files go up exactly as committed, and the site is live a minute or two after the push.
 
 ## Editing content
 
