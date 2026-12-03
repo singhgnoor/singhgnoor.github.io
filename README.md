@@ -9,10 +9,14 @@ Plain HTML, CSS and JavaScript modules. No framework, no npm, no build step. Wha
 The page loads `content.json` with `fetch`, which doesn't work over `file://`. Serve the folder instead:
 
 ```bash
-python3 -m http.server
+python -m http.server
 ```
 
 Then open http://localhost:8000.
+
+## Publishing
+
+GitHub Pages serves this branch's root as is (Settings → Pages → Deploy from a branch → `redesign`, folder `/`). Every push to `redesign` goes live in a minute or two. `.nojekyll` tells Pages to serve the files untouched.
 
 ## Editing content
 

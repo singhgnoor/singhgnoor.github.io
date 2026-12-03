@@ -269,7 +269,7 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
     btn.addEventListener('focus', () => onHover?.(r.id, true, btn, 'focus'));
     btn.addEventListener('blur', () => onHover?.(r.id, false, btn, 'focus'));
     r.btn = btn;
-    r.state = { open: false, lit: false };
+    r.state = { open: false, lit: false, dim: false };
   }
 
   for (const fl of floorLabels) {
@@ -379,7 +379,12 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
   // ---------- per-frame update ----------
   let hotId = null;
 
-  function setRoomState(r, open, lit) {
+  function setRoomState(r, open, lit, dim) {
+    if (dim !== r.state.dim) {
+      r.state.dim = dim;
+      r.g.classList.toggle('is-dim', dim);
+      r.glow.classList.toggle('is-dim', dim);
+    }
     if (open !== r.state.open) {
       r.state.open = open;
       r.g.classList.toggle('is-open', open);
@@ -398,7 +403,14 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
   }
 
   function update({ T, m, reduced, tilt, driftX = 0, driftY = 0 }) {
-    // Rooms
+    // Rooms. Lit rooms from earlier sections dim so the current chapter stands
+    // out; at midnight every light is back at full and the building is the map.
+    const nSec = sectionIds.length;
+    const cur = Math.max(0, Math.min(nSec - 1, reduced ? Math.round(T) : Math.floor(T + 0.12)));
+    // The latest chapter with lit rooms stays at full, so a section without
+    // rooms of its own (the toolbox, the night beat) keeps the last one bright.
+    let focus = -1;
+    for (const r of rooms) if (!r.mystery && r.sec <= cur && r.sec > focus) focus = r.sec;
     for (const r of rooms) {
       let open;
       let lit;
@@ -409,7 +421,7 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
         open = T >= r.openAt;
         lit = open && T >= r.litAt;
       }
-      setRoomState(r, open, lit);
+      setRoomState(r, open, lit, lit && r.sec < focus && cur < nSec - 1);
     }
     for (const fl of floorLabels) {
       fl.el.classList.toggle('is-on', fl.rooms.some((r) => r.state.lit));
@@ -446,15 +458,18 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
     sun.style.opacity = sk.o.toFixed(3);
     cel.style.setProperty('--sun', sk.c);
 
-    // Moon: appears low on the left around 21:00, rises to upper left by 23:59.
-    // Same radius as the morning sun at the horizon.
-    const moonO = ramp(m, 1215, 1275);
-    const rise = ramp(m, 1260, 1439);
+    // Moon: rises out of the horizon on the left a little before 21:00 and
+    // climbs to the upper left by 23:59. Same radius as the morning sun. The
+    // ground clip hides it until it clears the horizon; its halo comes first.
+    const rise = ramp(m, 1235, 1439);
+    const climb = 1 - Math.pow(1 - rise, 1.7); // quick off the horizon, slowing near the top
+    const moonO = ramp(m, 1180, 1230);
     const mr = (L.mobile ? 0.6 : 1) * SUN[0].r * s;
     const mx = L.mobile
-      ? Math.max(mr + 10, L.W * 0.2) + rise * 6
-      : Math.max(mr + 14, L.tx - 20 * s - mr) + rise * 18;
-    const my = L.mobile ? lerp(L.H * 0.52, L.H * 0.2, rise) : lerp(L.H * 0.62, L.H * 0.2, rise);
+      ? Math.max(mr + 10, L.W * 0.2) + climb * 8
+      : Math.max(mr + 14, L.tx - 20 * s - mr) + climb * 22;
+    const horizon = (L.mobile ? L.H : L.groundY) + mr * 1.15;
+    const my = lerp(horizon, L.H * 0.2, climb);
     moonG.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)}) scale(${mr.toFixed(2)})`);
     moonG.style.opacity = moonO.toFixed(3);
     // Warmer near the horizon, whiter as it climbs; the halo grows as the sky darkens.
@@ -468,7 +483,7 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
     const pal = paletteAt(m);
     const skyHere = mix(pal.skyTop, pal.skyBottom, clamp(my / (L.mobile ? innerHeight : L.H)));
     moonDark.style.fill = mix(skyHere, '#AEB9D0', 0.07);
-    rims.style.opacity = (moonO * 0.3).toFixed(3);
+    rims.style.opacity = (ramp(climb, 0.08, 0.4) * 0.3).toFixed(3);
 
     // Email star: the brightest point in the sky, near midnight.
     const so = ramp(m, 1380, 1428);

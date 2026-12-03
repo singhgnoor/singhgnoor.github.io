@@ -177,6 +177,10 @@ button { font: inherit; color: inherit; }
 
 .room-glow { opacity: 0; transition: opacity 1.4s ease; }
 .room-glow.is-lit { opacity: 1; }
+/* Rooms from earlier in the day turn down, never off. */
+.room.is-lit.is-dim .room-interior { opacity: 0.6; }
+.room-glow.is-lit.is-dim { opacity: 0.38; }
+.room.is-lit.is-dim.is-hot .room-interior { opacity: 1; }
 
 .room-scale {
   transform-box: fill-box;
