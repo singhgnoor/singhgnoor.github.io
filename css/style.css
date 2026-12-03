@@ -137,10 +137,14 @@ button { font: inherit; color: inherit; }
 .rig { will-change: transform; }
 
 .sun-stop { stop-color: var(--sun, #F2C27B); }
-/* Unlit part of the moon: just lighter than the sky behind it (earthshine),
-   and opaque, so stars do not show through the disc. */
-.moon-dark { fill: #1A1C26; }
-.moon-lit { fill: #E9E6DA; opacity: 0.9; }
+/* Unlit part of the moon: the sky with a breath of earthshine, opaque so
+   stars do not show through. The seas are one flat tone on the lit crescent
+   and a near-invisible one on the dark side. */
+.moon-dark { fill: #12131A; }
+.moon-lit { fill: #F1EEE4; }
+.moon-bloom { opacity: 0.85; }
+.moon-maria { fill: #A3A29C; opacity: 0.4; }
+.moon-maria--dark { fill: #000; opacity: 0.07; }
 
 .b-base { fill: var(--b-base); }
 .b-shade { fill: var(--b-shade); }
@@ -465,8 +469,8 @@ a:hover { text-decoration-color: currentColor; }
 .project-btn {
   width: 100%;
   display: grid;
-  grid-template-columns: 2.6em 1fr auto;
-  grid-template-areas: "idx name tags" "idx name room";
+  grid-template-columns: 2.6em 1fr auto 18px;
+  grid-template-areas: "idx name tags tog" "idx name room tog";
   align-items: baseline;
   column-gap: 12px;
   padding: 11px 0 10px;
@@ -488,6 +492,25 @@ a:hover { text-decoration-color: currentColor; }
 .project-btn .room-tag { grid-area: room; text-align: right; }
 .project.is-open .p-name { font-style: italic; }
 .project-btn:hover .p-name { font-style: italic; }
+/* Fold marker: a plus that turns into a minus. Two bars, no icon font. */
+.p-toggle {
+  grid-area: tog;
+  align-self: center;
+  justify-self: end;
+  position: relative;
+  width: 11px;
+  height: 11px;
+}
+.p-toggle::before, .p-toggle::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 5px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.3s ease;
+}
+.p-toggle::after { transform: rotate(90deg); }
+.project.is-open .p-toggle::after { transform: rotate(0deg); }
 
 .project-panel { padding: 0 0 18px calc(2.6em + 12px); }
 .p-problem {
@@ -537,13 +560,20 @@ a:hover { text-decoration-color: currentColor; }
 
 .smaller { margin-top: 30px; }
 .smaller-title { font: 400 12px/1.4 var(--f-mono); letter-spacing: 0.02em; margin-bottom: 14px; }
-.smaller-list { display: grid; gap: 12px; }
-.build { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
-.build-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
-.build-name { font-family: var(--f-display); font-weight: 400; font-size: 20px; line-height: 1.2; }
-.build-line { order: 3; flex-basis: 100%; font-size: 15.5px; line-height: 1.45; max-width: 36em; }
-.build-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
-.build-foot .links { font-size: 14.5px; }
+.smaller-list { display: grid; gap: 22px; }
+/* Name on its own line, then the description, then one quiet mono row. */
+.build { display: grid; gap: 5px; padding-left: 14px; border-left: 1px solid var(--line); }
+.build-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.build-name {
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: 23px;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+}
+.build-line { font-size: 15.5px; line-height: 1.5; max-width: 36em; }
+.build-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-top: 2px; }
+.build-foot .links { font-size: 14px; }
 
 /* ----- 19:30 toolbox ----- */
 .sec--dusk { padding: 22vh 0 16vh; }
@@ -665,7 +695,7 @@ a:hover { text-decoration-color: currentColor; }
 @media (max-width: 1100px) and (min-width: 768px) {
   .clock { top: 24px; right: 24px; }
   .p-tags { display: none; }
-  .project-btn { grid-template-areas: "idx name room" "idx name room"; }
+  .project-btn { grid-template-areas: "idx name room tog" "idx name room tog"; }
 }
 
 /* ---------- mobile: the camera climbs the building ---------- */
@@ -729,7 +759,7 @@ a:hover { text-decoration-color: currentColor; }
   .title { font-size: 36px; margin-bottom: 28px; }
   .title-xl { font-size: 68px; }
 
-  .project-btn { grid-template-columns: 2.2em 1fr; grid-template-areas: "idx name" "idx tags" "idx room"; row-gap: 4px; }
+  .project-btn { grid-template-columns: 2.2em 1fr 18px; grid-template-areas: "idx name tog" "idx tags tog" "idx room tog"; row-gap: 4px; }
   .p-tags, .project-btn .room-tag { text-align: left; }
   .project-panel { padding-left: 0; }
   .p-meta { flex-direction: column; }

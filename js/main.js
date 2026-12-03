@@ -1,7 +1,7 @@
 // Loads content.json, renders every section as semantic HTML, then wires the
 // scroll driver to the scene. All copy comes from content.json.
 import {
-  createScrollDriver, paletteAt, mix, contrast, formatClock, clamp, lerp, ramp,
+  createScrollDriver, paletteAt, mix, contrast, formatClock, clamp, lerp, ramp, ease,
   toMinutes, INK, rgbList,
 } from './scroll.js';
 import { createScene, renderStars } from './scene.js';
@@ -165,7 +165,7 @@ function renderStory(c, ui) {
   }
 
   // ----- 18:00 projects -----
-  const projectApi = { open: () => {} };
+  const projectApi = { open: () => {}, toggle: () => {} };
   function evening(s) {
     const projects = arr(s.projects).filter((p) => p && str(p.name));
     projects.forEach((p, i) => { p.id = p.id || 'project-' + i; items.set(p.id, { type: 'project', data: p, section: s.id }); });
@@ -177,32 +177,40 @@ function renderStory(c, ui) {
       const panelId = 'ppanel-' + p.id;
       const btn = h('button', {
         class: 'project-btn', id: btnId, type: 'button',
-        'aria-expanded': i === 0 ? 'true' : 'false', 'aria-controls': panelId,
-        onclick: () => projectApi.open(p.id, { toggle: false }),
+        'aria-expanded': 'true', 'aria-controls': panelId,
+        onclick: () => projectApi.toggle(p.id),
       },
         h('span', { class: 'p-idx' }, str(p.index) || pad2(i + 1)),
         h('span', { class: 'p-name' }, p.name),
         str(p.tags) ? h('span', { class: 'p-tags' }, p.tags) : null,
-        roomTag(p.id, p.name));
+        roomTag(p.id, p.name),
+        h('span', { class: 'p-toggle', 'aria-hidden': 'true' }));
       const side = [stackList(p.stack), linkList(p.links)].filter(Boolean);
-      const panel = h('div', { class: 'project-panel', id: panelId, role: 'region', 'aria-labelledby': btnId, hidden: i !== 0 },
+      const panel = h('div', { class: 'project-panel', id: panelId, role: 'region', 'aria-labelledby': btnId },
         str(p.problem) ? h('p', { class: 'p-problem' }, p.problem) : null,
         str(p.built) ? h('p', { class: 'p-built' }, p.built) : null,
         str(p.result) ? h('p', { class: 'p-result' }, p.result) : null,
         h('div', { class: 'p-meta' },
           mediaFigure(p, roomsById.get(p.id)),
           side.length ? h('div', { class: 'p-side' }, side) : null));
-      return h('li', { class: 'project' + (i === 0 ? ' is-open' : ''), 'data-item': p.id, id: 'item-' + p.id },
+      return h('li', { class: 'project is-open', 'data-item': p.id, id: 'item-' + p.id },
         h('h3', { class: 'project-head' }, btn), panel);
     });
 
+    // Every project starts open so a skimmer reads them all by scrolling. Each
+    // row folds on its own; a room click makes sure its project is open.
+    const setOpen = (row, on) => {
+      row.classList.toggle('is-open', on);
+      row.querySelector('.project-btn').setAttribute('aria-expanded', on ? 'true' : 'false');
+      row.querySelector('.project-panel').hidden = !on;
+    };
+    projectApi.toggle = (id) => {
+      const row = rows.find((r) => r.dataset.item === id);
+      if (row) setOpen(row, !row.classList.contains('is-open'));
+    };
     projectApi.open = (id, { scroll = false } = {}) => {
-      rows.forEach((row) => {
-        const on = row.dataset.item === id;
-        row.classList.toggle('is-open', on);
-        row.querySelector('.project-btn').setAttribute('aria-expanded', on ? 'true' : 'false');
-        row.querySelector('.project-panel').hidden = !on;
-      });
+      const row0 = rows.find((r) => r.dataset.item === id);
+      if (row0) setOpen(row0, true);
       if (scroll) {
         const row = rows.find((r) => r.dataset.item === id);
         row?.scrollIntoView({ behavior: mqReduced.matches ? 'auto' : 'smooth', block: 'start' });
@@ -579,6 +587,7 @@ async function main() {
       renderStars(starsSvg, innerWidth, innerHeight, { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 });
     }
     root.style.setProperty('--scene-h-px', H + 'px');
+    snapNext = true;
     dirty = true;
     tick();
   }
@@ -608,10 +617,25 @@ async function main() {
     return hi;
   }
 
-  function frame() {
+  // The page itself scrolls natively. The scene follows the scroll position
+  // through a short critically damped ease, so a wheel notch glides instead of
+  // jumping, and colour changes are spread over time rather than one frame.
+  let smoothY = window.scrollY;
+  let inkK = null; // 0 = dark ink, 1 = cream; eased toward the chosen mode
+  let lastTs = 0;
+
+  function frame(ts) {
     raf = 0;
     const reduced = mqReduced.matches;
-    const Traw = driver.tAt(window.scrollY);
+    const now = ts || performance.now();
+    const dt = lastTs ? Math.min(0.05, (now - lastTs) / 1000) : 1 / 60;
+    lastTs = now;
+    const targetY = window.scrollY;
+    if (reduced || snapNext) { smoothY = targetY; snapNext = false; }
+    else smoothY += (targetY - smoothY) * (1 - Math.exp(-dt / 0.11));
+    let animating = false;
+    if (Math.abs(targetY - smoothY) > 0.25) animating = true; else smoothY = targetY;
+    const Traw = driver.tAt(smoothY);
     const T = reduced ? Math.round(Traw) : Traw;
     const m = driver.minutesAt(T);
     const p = paletteAt(m);
@@ -639,18 +663,27 @@ async function main() {
     if (reduced || textMode === null) textMode = inkW >= creamW ? 'ink' : 'cream';
     else if (textMode === 'ink' && creamW > inkW + 0.25) textMode = 'cream';
     else if (textMode === 'cream' && inkW > creamW + 0.25) textMode = 'ink';
-    const ink = textMode === 'ink';
-    const texts = ink ? [INK.dark] : [INK.cream, INK.muted];
-    const scrimHex = ink ? '#FBF3DF' : '#0B0B10';
-    const scrimA = solveScrim(texts, bgs, scrimHex, 4.6);
-    root.dataset.ink = textMode;
-    setVar('--text', ink ? INK.dark : INK.cream);
-    setVar('--muted', ink ? INK.dark : INK.muted);
-    setVar('--accent', ink ? INK.accent : INK.muted);
-    setVar('--text-rgb', rgbList(ink ? INK.dark : INK.cream));
-    setVar('--scrim-rgb', rgbList(scrimHex));
-    setVar('--scrim-a', scrimA.toFixed(3));
-    setVar('--pill-bg', mix(p.skyTop, ink ? '#FFFFFF' : '#000000', ink ? 0.45 : 0.35));
+    // Cross-fade between the two text modes over ~0.9s instead of switching in
+    // one frame. Each mode keeps its own AA backdrop; the two are blended too.
+    const kTarget = textMode === 'ink' ? 0 : 1;
+    if (inkK === null || reduced) inkK = kTarget;
+    else if (inkK !== kTarget) {
+      const step = dt / 0.9;
+      inkK = Math.abs(kTarget - inkK) <= step ? kTarget : inkK + Math.sign(kTarget - inkK) * step;
+      animating = true;
+    }
+    const k = ease(inkK);
+    const scrimInk = solveScrim([INK.dark], bgs, '#FBF3DF', 4.6);
+    const scrimCream = solveScrim([INK.cream, INK.muted], bgs, '#0B0B10', 4.6);
+    const textHex = mix(INK.dark, INK.cream, k);
+    root.dataset.ink = k < 0.5 ? 'ink' : 'cream';
+    setVar('--text', textHex);
+    setVar('--muted', mix(INK.dark, INK.muted, k));
+    setVar('--accent', mix(INK.accent, INK.muted, k));
+    setVar('--text-rgb', rgbList(textHex));
+    setVar('--scrim-rgb', rgbList(mix('#FBF3DF', '#0B0B10', k)));
+    setVar('--scrim-a', lerp(scrimInk, scrimCream, k).toFixed(3));
+    setVar('--pill-bg', mix(mix(p.skyTop, '#FFFFFF', 0.45), mix(p.skyTop, '#000000', 0.35), k));
     setVar('--stars-a', (ramp(m, 1110, 1260) * 0.75 + ramp(m, 1260, 1439) * 0.25).toFixed(3));
     if (themeMeta && varCache.theme !== p.skyTop) { varCache.theme = p.skyTop; themeMeta.setAttribute('content', p.skyTop); }
 
@@ -664,7 +697,6 @@ async function main() {
 
     // Drift (desktop, motion allowed): a few px with scroll and pointer.
     let driftY = 0;
-    let animating = false;
     if (!reduced && !mobile) {
       driftY = -5 * (Traw / (n - 1));
       drift.x += (drift.tx - drift.x) * 0.08;
@@ -696,6 +728,7 @@ async function main() {
   }
 
   function tick() { if (!raf) raf = requestAnimationFrame(frame); }
+  let snapNext = true;
 
   window.addEventListener('scroll', () => {
     dirty = true;

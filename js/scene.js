@@ -141,16 +141,45 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
   const celG = svgEl('g', { 'clip-path': 'url(#above-ground)' }, cel);
   const sun = svgEl('circle', { class: 'sun', r: 0, fill: 'url(#sun-grad)' }, celG);
   // Moon, drawn on a unit disc and scaled to the sun's apparent size (the two
-  // look the same size from Earth). A cool glow around it, the unlit part
-  // faintly visible by earthshine, and a thin lit crescent facing the set sun.
-  const moonGrad = svgEl('radialGradient', { id: 'moon-glow' }, celDefs);
-  [[0, 0.34], [0.3, 0.24], [0.36, 0.13], [0.55, 0.05], [0.78, 0.015], [1, 0]].forEach(([o, a]) =>
-    svgEl('stop', { offset: o, 'stop-color': '#D6E0F2', 'stop-opacity': a }, moonGrad));
+  // look the same size from Earth). A soft halo hugs the lit crescent, the rest
+  // of the disc stays dark against it, and the seas (maria) show on the lit part.
+  const MOON_LIT = 'M0 -1A1 1 0 1 0 0 1A.36 1 0 1 1 0 -1Z';
+  const glowStops = (id, color, stops) => {
+    const gr = svgEl('radialGradient', { id }, celDefs);
+    stops.forEach(([o, a]) => svgEl('stop', { offset: o, 'stop-color': color, 'stop-opacity': a }, gr));
+  };
+  glowStops('moon-halo', '#C9D6EE', [[0, 0.2], [0.18, 0.15], [0.4, 0.065], [0.65, 0.02], [1, 0]]);
+  glowStops('moon-glow', '#EEF1F6', [[0, 0.62], [0.42, 0.46], [0.56, 0.24], [0.74, 0.07], [1, 0]]);
+  const moonBlur = svgEl('filter', { id: 'moon-blur', x: '-60%', y: '-60%', width: '220%', height: '220%' }, celDefs);
+  svgEl('feGaussianBlur', { stdDeviation: 0.07 }, moonBlur);
+  const litClip = svgEl('clipPath', { id: 'moon-lit-clip' }, celDefs);
+  svgEl('path', { d: MOON_LIT }, litClip);
+  const discClip = svgEl('clipPath', { id: 'moon-disc-clip' }, celDefs);
+  svgEl('circle', { r: 0.985 }, discClip);
+  // Seas on an upright unit disc, roughly where they sit on the real near side:
+  // Oceanus Procellarum and Imbrium on the left, Serenitatis, Tranquillitatis
+  // and Crisium on the right. Flat shapes in one tone; overlaps merge.
+  const MARIA = [
+    [-0.57, 0.04, 0.23, 0.41, 8], [-0.3, -0.43, 0.22, 0.17, -12], [-0.17, 0.39, 0.15, 0.1, 15],
+    [-0.55, 0.47, 0.085, 0.075, 0], [-0.87, 0.08, 0.04, 0.065, 0],
+    [0.19, -0.42, 0.14, 0.13, 10], [0.36, -0.12, 0.19, 0.14, -25], [0.71, -0.31, 0.09, 0.11, 0],
+    [0.57, 0.15, 0.1, 0.15, 20],
+  ];
+  const mariaShapes = (parent) => {
+    const g = svgEl('g', { transform: 'rotate(24)' }, parent);
+    MARIA.forEach(([cx, cy, rx, ry, a]) =>
+      svgEl('ellipse', { cx, cy, rx, ry, transform: `rotate(${a} ${cx} ${cy})` }, g));
+    return g;
+  };
   const moonG = svgEl('g', { class: 'moon' }, celG);
   const moonTilt = svgEl('g', { transform: 'rotate(-24)' }, moonG);
-  const moonGlow = svgEl('circle', { class: 'moon-glow', cx: -0.2, r: 3.4, fill: 'url(#moon-glow)' }, moonTilt);
+  const moonHalo = svgEl('circle', { cx: -0.25, r: 5.6, fill: 'url(#moon-halo)' }, moonTilt);
+  const moonGlow = svgEl('circle', { cx: -0.55, r: 1.85, fill: 'url(#moon-glow)' }, moonTilt);
   const moonDark = svgEl('circle', { class: 'moon-dark', r: 1 }, moonTilt);
-  const moonLit = svgEl('path', { class: 'moon-lit', d: 'M0 -1A1 1 0 1 0 0 1A.6 1 0 1 1 0 -1Z' }, moonTilt);
+  mariaShapes(svgEl('g', { class: 'moon-maria moon-maria--dark', 'clip-path': 'url(#moon-disc-clip)' }, moonTilt));
+  const moonBloom = svgEl('path', { class: 'moon-bloom', d: MOON_LIT, filter: 'url(#moon-blur)' }, moonTilt);
+  const moonLit = svgEl('path', { class: 'moon-lit', d: MOON_LIT }, moonTilt);
+  mariaShapes(svgEl('g', { class: 'moon-maria', 'clip-path': 'url(#moon-lit-clip)' }, moonTilt));
 
   // The rig carries the building and its room buttons; it drifts, tilts and
   // (on mobile) climbs as one piece.
@@ -428,15 +457,17 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
     const my = L.mobile ? lerp(L.H * 0.52, L.H * 0.2, rise) : lerp(L.H * 0.62, L.H * 0.2, rise);
     moonG.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)}) scale(${mr.toFixed(2)})`);
     moonG.style.opacity = moonO.toFixed(3);
-    // Warmer near the horizon, whiter as it climbs; the glow widens as the sky darkens.
-    moonLit.style.fill = mix('#F2E1C2', '#ECE9DE', rise);
-    const glowO = 0.7 + 0.3 * rise;
-    moonGlow.style.opacity = glowO.toFixed(3);
-    // Earthshine: the unlit disc sits just under the glow around it, so it reads
-    // as the dim rest of the moon rather than a hole cut in the halo.
+    // Warmer near the horizon, whiter as it climbs; the halo grows as the sky darkens.
+    const litC = mix('#F3E3C4', '#F1EEE4', rise);
+    moonLit.style.fill = litC;
+    moonBloom.style.fill = litC;
+    moonGlow.style.opacity = (0.8 + 0.2 * rise).toFixed(3);
+    moonHalo.style.opacity = (0.75 + 0.25 * rise).toFixed(3);
+    // The unlit disc is the sky with a breath of earthshine: dark against the
+    // halo, so the crescent carries all the light.
     const pal = paletteAt(m);
     const skyHere = mix(pal.skyTop, pal.skyBottom, clamp(my / (L.mobile ? innerHeight : L.H)));
-    moonDark.style.fill = mix(skyHere, '#D6E0F2', 0.2 * glowO);
+    moonDark.style.fill = mix(skyHere, '#AEB9D0', 0.07);
     rims.style.opacity = (moonO * 0.3).toFixed(3);
 
     // Email star: the brightest point in the sky, near midnight.
