@@ -1,7 +1,7 @@
 // The sticky scene: building SVG generated from content.json, rooms,
 // sun, moon, the email star and the star field.
 import { objectDefs, symbolId, hasObject } from './objects.js';
-import { clamp, lerp, ramp, keyframesAt } from './scroll.js';
+import { clamp, lerp, ramp, keyframesAt, mix, paletteAt } from './scroll.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -136,11 +136,21 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
   svgEl('stop', { offset: '0.82', class: 'sun-stop', 'stop-opacity': '1' }, sunGrad);
   svgEl('stop', { offset: '1', class: 'sun-stop', 'stop-opacity': '0' }, sunGrad);
   const clip = svgEl('clipPath', { id: 'above-ground' }, celDefs);
-  const clipRect = svgEl('rect', { x: 0, y: 0, width: 1, height: 1 }, clip);
+  // Only clips at the ground line, so glows can spread past the scene's edges.
+  const clipRect = svgEl('rect', { x: -4000, y: -4000, width: 1, height: 1 }, clip);
   const celG = svgEl('g', { 'clip-path': 'url(#above-ground)' }, cel);
   const sun = svgEl('circle', { class: 'sun', r: 0, fill: 'url(#sun-grad)' }, celG);
+  // Moon, drawn on a unit disc and scaled to the sun's apparent size (the two
+  // look the same size from Earth). A cool glow around it, the unlit part
+  // faintly visible by earthshine, and a thin lit crescent facing the set sun.
+  const moonGrad = svgEl('radialGradient', { id: 'moon-glow' }, celDefs);
+  [[0, 0.34], [0.3, 0.24], [0.36, 0.13], [0.55, 0.05], [0.78, 0.015], [1, 0]].forEach(([o, a]) =>
+    svgEl('stop', { offset: o, 'stop-color': '#D6E0F2', 'stop-opacity': a }, moonGrad));
   const moonG = svgEl('g', { class: 'moon' }, celG);
-  svgEl('path', { d: 'M0 -1A1 1 0 1 0 0 1A.7 1 0 1 1 0 -1Z' }, moonG);
+  const moonTilt = svgEl('g', { transform: 'rotate(-24)' }, moonG);
+  const moonGlow = svgEl('circle', { class: 'moon-glow', cx: -0.2, r: 3.4, fill: 'url(#moon-glow)' }, moonTilt);
+  const moonDark = svgEl('circle', { class: 'moon-dark', r: 1 }, moonTilt);
+  const moonLit = svgEl('path', { class: 'moon-lit', d: 'M0 -1A1 1 0 1 0 0 1A.6 1 0 1 1 0 -1Z' }, moonTilt);
 
   // The rig carries the building and its room buttons; it drifts, tilts and
   // (on mobile) climbs as one piece.
@@ -275,8 +285,8 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
     const s = L.s;
     L.tx = W / 2 - (towerW / 2) * s;
     g.setAttribute('transform', `translate(${L.tx.toFixed(2)} ${L.groundY.toFixed(2)}) scale(${s.toFixed(4)})`);
-    clipRect.setAttribute('width', W);
-    clipRect.setAttribute('height', mobile ? H : L.groundY);
+    clipRect.setAttribute('width', W + 8000);
+    clipRect.setAttribute('height', 4000 + (mobile ? H : L.groundY));
     groundRect.setAttribute('x', (-L.tx / s - 20).toFixed(1));
     groundRect.setAttribute('width', (W / s + 40).toFixed(1));
 
@@ -408,13 +418,25 @@ export function createScene({ root, content, sectionIds, duskT, onActivate, onHo
     cel.style.setProperty('--sun', sk.c);
 
     // Moon: appears low on the left around 21:00, rises to upper left by 23:59.
-    const moonO = ramp(m, 1215, 1275) * 0.8;
+    // Same radius as the morning sun at the horizon.
+    const moonO = ramp(m, 1215, 1275);
     const rise = ramp(m, 1260, 1439);
-    const mx = L.mobile ? L.W * 0.17 + rise * 8 : Math.max(36, L.tx - 95 * s) + rise * 26;
-    const my = L.mobile ? lerp(L.H * 0.5, L.H * 0.17, rise) : lerp(L.H * 0.66, L.H * 0.17, rise);
-    const mr = L.mobile ? 12 : 15;
-    moonG.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)}) rotate(-24) scale(${mr})`);
+    const mr = (L.mobile ? 0.6 : 1) * SUN[0].r * s;
+    const mx = L.mobile
+      ? Math.max(mr + 10, L.W * 0.2) + rise * 6
+      : Math.max(mr + 14, L.tx - 20 * s - mr) + rise * 18;
+    const my = L.mobile ? lerp(L.H * 0.52, L.H * 0.2, rise) : lerp(L.H * 0.62, L.H * 0.2, rise);
+    moonG.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)}) scale(${mr.toFixed(2)})`);
     moonG.style.opacity = moonO.toFixed(3);
+    // Warmer near the horizon, whiter as it climbs; the glow widens as the sky darkens.
+    moonLit.style.fill = mix('#F2E1C2', '#ECE9DE', rise);
+    const glowO = 0.7 + 0.3 * rise;
+    moonGlow.style.opacity = glowO.toFixed(3);
+    // Earthshine: the unlit disc sits just under the glow around it, so it reads
+    // as the dim rest of the moon rather than a hole cut in the halo.
+    const pal = paletteAt(m);
+    const skyHere = mix(pal.skyTop, pal.skyBottom, clamp(my / (L.mobile ? innerHeight : L.H)));
+    moonDark.style.fill = mix(skyHere, '#D6E0F2', 0.2 * glowO);
     rims.style.opacity = (moonO * 0.3).toFixed(3);
 
     // Email star: the brightest point in the sky, near midnight.

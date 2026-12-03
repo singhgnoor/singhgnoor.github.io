@@ -137,7 +137,10 @@ button { font: inherit; color: inherit; }
 .rig { will-change: transform; }
 
 .sun-stop { stop-color: var(--sun, #F2C27B); }
-.moon { fill: #E9E6DA; }
+/* Unlit part of the moon: just lighter than the sky behind it (earthshine),
+   and opaque, so stars do not show through the disc. */
+.moon-dark { fill: #1A1C26; }
+.moon-lit { fill: #E9E6DA; opacity: 0.9; }
 
 .b-base { fill: var(--b-base); }
 .b-shade { fill: var(--b-shade); }
