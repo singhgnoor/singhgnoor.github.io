@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gurnoor Singh</title>
+  <meta name="description" content="CSE undergrad at IIT Ropar. I build workflows, backends and the occasional servo motor.">
+  <meta name="theme-color" content="#F4ECDF">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gurnoor Singh">
+  <meta property="og:description" content="CSE undergrad at IIT Ropar. I build workflows, backends and the occasional servo motor.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314141C'/%3E%3Crect x='10' y='6' width='12' height='22' fill='%231E1C2C'/%3E%3Crect x='12.5' y='9' width='3' height='3.5' fill='%23FFD38A'/%3E%3Crect x='16.5' y='14' width='3' height='3.5' fill='%23A9CBFF'/%3E%3Crect x='12.5' y='19' width='3' height='3.5' fill='%23F2B86E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- Backdrop: sky gradient, stars and the ground strip. Purely decorative. -->
+  <div class="sky" aria-hidden="true">
+    <div class="ground"></div>
+  </div>
+  <svg class="stars" aria-hidden="true" focusable="false"></svg>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <!-- All readable content is rendered here from content.json. -->
+  <main id="main" class="story" tabindex="-1"></main>
+
+  <!-- Mobile only: keeps text from showing through the scene window. -->
+  <div class="cover" aria-hidden="true"></div>
+
+  <!-- The building. Decorative, except the room buttons inside it. -->
+  <div class="scene" id="scene"></div>
+
+  <div class="clock" aria-hidden="true">
+    <span class="clock-time">06:00</span>
+    <span class="clock-note"></span>
+  </div>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <button class="sheet-close" type="button" data-close aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      <div class="sheet-body"></div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">
+      <h1>Gurnoor Singh</h1>
+      <p>CSE undergrad at IIT Ropar. I build workflows, backends and the occasional servo motor.</p>
+      <p><a href="mailto:gurnoorsinghsaini07@gmail.com">gurnoorsinghsaini07@gmail.com</a></p>
+      <ul>
+        <li><a href="https://github.com/singhgnoor">GitHub</a></li>
+        <li><a href="https://linkedin.com/in/singhgnoor">LinkedIn</a></li>
+        <li><a href="assets/resume.pdf">Resume (PDF)</a></li>
+      </ul>
+    </div>
+  </noscript>
+</body>
+</html>
